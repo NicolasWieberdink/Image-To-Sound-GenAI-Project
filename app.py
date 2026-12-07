@@ -116,6 +116,7 @@ Required format:
 """
 
 PROMINENCE_DB = {"high": 0, "medium": -6, "low": -12}
+DEFAULT_SPEED = 1
 
 
 class StopOnValidJSON(StoppingCriteria):
@@ -159,16 +160,26 @@ def loop_to_length(segment, length_ms, crossfade_ms=1000):
     return output[:length_ms]
 
 
-def mix_tracks(tracks, volumes_db=None, muted=(), duration_s=20):
-    """Mix generated tracks, applying prominence and optional per-track gain."""
+def mix_tracks(
+    tracks,
+    volumes_db=None,
+    speed_factors=None,
+    muted=(),
+    duration_s=20,
+):
+    """Mix generated tracks with per-track speed and gain controls."""
     volumes_db = volumes_db or {}
+    speed_factors = speed_factors or {}
     length_ms = int(duration_s * 1000)
     mix = AudioSegment.silent(duration=length_ms, frame_rate=SAMPLE_RATE)
 
     active_tracks = [track for track in tracks if track["source"] not in muted]
     for track in active_tracks:
         segment = AudioSegment.from_wav(track["path"])
-        segment = change_speed(segment, speed=0.8)
+        segment = change_speed(
+            segment,
+            speed=speed_factors.get(track["source"], DEFAULT_SPEED),
+        )
         segment = effects.normalize(segment, headroom=12.0)
         segment = loop_to_length(segment, length_ms)
         gain = PROMINENCE_DB.get(track["prominence"], -6)
@@ -314,7 +325,13 @@ def make_generate_handler(audio_pipe):
             sf.write(path, audio, SAMPLE_RATE)
             new_tracks.append({**sound, "path": str(path)})
 
-        mix = mix_tracks(new_tracks, duration_s=duration)
+        mix = mix_tracks(
+            new_tracks,
+            speed_factors={
+                track["source"]: DEFAULT_SPEED for track in new_tracks
+            },
+            duration_s=duration,
+        )
         mix_path = SOUND_DIR / "mix.wav"
         mix.export(str(mix_path), format="wav")
 
@@ -333,6 +350,7 @@ def make_generate_handler(audio_pipe):
                             )
                         ),
                         gr.update(value=track["path"]),
+                        gr.update(value=DEFAULT_SPEED),
                         gr.update(value=0),
                         gr.update(value=False),
                     ]
@@ -343,6 +361,7 @@ def make_generate_handler(audio_pipe):
                         gr.update(visible=False),
                         gr.update(value=""),
                         gr.update(value=None),
+                        gr.update(value=DEFAULT_SPEED),
                         gr.update(value=0),
                         gr.update(value=False),
                     ]
@@ -359,14 +378,19 @@ def make_remix_handler():
             raise gr.Error("Generate sounds first.")
 
         count = len(current_tracks)
-        volumes = values[:MAX_SOUNDS][:count]
-        mutes = values[MAX_SOUNDS:][:count]
+        speeds = values[:MAX_SOUNDS][:count]
+        volumes = values[MAX_SOUNDS : 2 * MAX_SOUNDS][:count]
+        mutes = values[2 * MAX_SOUNDS :][:count]
 
         if all(mutes):
             raise gr.Error("Everything is muted.")
 
         mix = mix_tracks(
             current_tracks,
+            speed_factors={
+                track["source"]: speed
+                for track, speed in zip(current_tracks, speeds)
+            },
             volumes_db={
                 track["source"]: volume
                 for track, volume in zip(current_tracks, volumes)
@@ -405,13 +429,13 @@ def build_app(processor, model, audio_pipe, prefix_function):
             with gr.Column():
                 steps = gr.Slider(
                     20,
-                    200,
-                    value=100,
+                    300,
+                    value=150,
                     step=10,
                     label="AudioLDM steps",
                 )
                 duration = gr.Slider(
-                    10,
+                    5,
                     30,
                     value=20,
                     step=1,
@@ -427,7 +451,7 @@ def build_app(processor, model, audio_pipe, prefix_function):
                     interactive=False,
                 )
 
-        groups, labels, previews, volumes, mutes = [], [], [], [], []
+        groups, labels, previews, speeds, volumes, mutes = [], [], [], [], [], []
         for _ in range(MAX_SOUNDS):
             with gr.Group(visible=False) as group:
                 label = gr.Markdown()
@@ -439,6 +463,13 @@ def build_app(processor, model, audio_pipe, prefix_function):
                         scale=3,
                     )
                     with gr.Column(scale=2):
+                        speed = gr.Slider(
+                            0.25,
+                            2.0,
+                            value=DEFAULT_SPEED,
+                            step=0.05,
+                            label="Speed (×)",
+                        )
                         volume = gr.Slider(
                             -24,
                             12,
@@ -451,12 +482,13 @@ def build_app(processor, model, audio_pipe, prefix_function):
             groups.append(group)
             labels.append(label)
             previews.append(preview)
+            speeds.append(speed)
             volumes.append(volume)
             mutes.append(mute)
 
         row_outputs = [
             component
-            for row in zip(groups, labels, previews, volumes, mutes)
+            for row in zip(groups, labels, previews, speeds, volumes, mutes)
             for component in row
         ]
 
@@ -471,8 +503,8 @@ def build_app(processor, model, audio_pipe, prefix_function):
             outputs=[tracks_state, mix_output] + row_outputs,
         )
 
-        remix_inputs = [tracks_state, duration] + volumes + mutes
-        for component in volumes:
+        remix_inputs = [tracks_state, duration] + speeds + volumes + mutes
+        for component in speeds + volumes:
             component.release(
                 remix,
                 inputs=remix_inputs,
