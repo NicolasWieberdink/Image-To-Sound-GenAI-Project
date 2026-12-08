@@ -1,6 +1,6 @@
 ## **Image-to-Soundscape Generation**
 
-* *An AI-powered application that generates environmental soundscapes from images.* *
+*An AI-powered application that generates environmental soundscapes from images.*
 
 How It Works
 
