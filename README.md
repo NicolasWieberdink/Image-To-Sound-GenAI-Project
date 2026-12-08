@@ -8,15 +8,18 @@ Image Analysis: Qwen analyzes an image and identifies potential sound sources.\
 Sound Generation: AudioLDM-L generates individual audio clips from the descriptions.\
 Audio Mixing: Pydub adjusts and combines the clips into a final soundscape.\
 Playback: Gradio provides an interface to generate, preview, and customize the audio.
-<br>
+
+
 **Technologies:**
 
 Python, PyTorch, Hugging Face Transformers, Qwen, AudioLDM-L, Pydub, Gradio, Google Colab or VM
-<br>
+
+
 **Features**
 
 Image-based sound-source identification. Individual environmental sound generation. Adjustable volume and track muting. Combined soundscape playback. Customizable audio generation settings.
-<br>
+
+
 **Files**
 
 Images: Collection of default images used during project development\
@@ -25,7 +28,8 @@ app.py: Notebook converted into .py file for easy running of project\
 proj.ipynb: Final project written in Jupyter notebook for VM\
 proj_colab.ipynb: Edited version of proj.ipynb that works outside the VM in google colab\
 requirements.txt: list of project dependencies
-<br>
+
+
 **AI Usage Disclaimer:**
 
 AI tools were used throughout the development of this project to:\
