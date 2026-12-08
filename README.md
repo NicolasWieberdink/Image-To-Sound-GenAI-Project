@@ -1,4 +1,4 @@
-Image-to-Soundscape Generation
+## **Image-to-Soundscape Generation**
 
 An AI-powered application that generates environmental soundscapes from images.
 
@@ -13,19 +13,18 @@ Audio Mixing: Pydub adjusts and combines the clips into a final soundscape.
 Playback: Gradio provides an interface to generate, preview, and customize the audio.
 
 
-Technologies:
+**Technologies:**
 
 Python, PyTorch, Hugging Face Transformers, Qwen, AudioLDM-L, Pydub, Gradio, Google Colab or VM
 
 
-Features
+**Features**
 
 Image-based sound-source identification. Individual environmental sound generation. Adjustable volume and track muting. Combined soundscape playback. Customizable audio generation settings.
 
-AI Usage Disclaimer:
+**AI Usage Disclaimer:**
 
-AI tools were used throughout the development of this project to:
-
+AI tools were used throughout the development of this project to:<br>
 Familiarize ourselves with Gradio and clarify how to use its features.
 Clean up and improve code readability.
 Understand library documentation and explain unfamiliar functions.
