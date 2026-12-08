@@ -9,7 +9,6 @@ Sound Generation: AudioLDM-L generates individual audio clips from the descripti
 Audio Mixing: Pydub adjusts and combines the clips into a final soundscape.\
 Playback: Gradio provides an interface to generate, preview, and customize the audio.
 
-
 **Technologies:**
 
 Python, PyTorch, Hugging Face Transformers, Qwen, AudioLDM-L, Pydub, Gradio, Google Colab or VM
@@ -18,6 +17,15 @@ Python, PyTorch, Hugging Face Transformers, Qwen, AudioLDM-L, Pydub, Gradio, Goo
 **Features**
 
 Image-based sound-source identification. Individual environmental sound generation. Adjustable volume and track muting. Combined soundscape playback. Customizable audio generation settings.
+
+**Files**
+
+Images: Collection of default images used during project development\
+soundFiles: Some example sounds generated during development\
+app.py: Notebook converted into .py file for easy running of project\
+proj.ipynb: Final project written in Jupyter notebook for VM\
+proj_colab.ipynb: Edited version of proj.ipynb that works outside the VM in google colab\
+requirements.txt: list of project dependencies
 
 **AI Usage Disclaimer:**
 
